@@ -49,3 +49,10 @@ docker run --rm --gpus all --name osrr_arcrv -v $SCRATCH:/data -v $SCRATCH/nvcac
 docker run --rm --name osrr_arcrv -v $SCRATCH:/data -e SKIP_CONVNET=1 osrr/andyzeng__arc-robot-vision:demo  # CPU-only: baselines
 ```
 `docker/run_demo.sh` copies the repo to `/tmp/arc`, symlinks the dataset folders into a per-run `data/` (and can truncate `test-split.txt` with `BASELINE_N`/`CONVNET_N`), and runs the steps listed in the Dockerfile header. Outputs (`*.h5`, heat-map PNGs, `*_eval.txt`) go to `/data/out`.
+
+<!-- osrr-prebuilt-image -->
+- Prebuilt image (instead of building): the fork's GitHub Actions workflow (`.github/workflows/osrr-docker.yml`)
+  builds this Dockerfile on every push to `osrr-replication` and publishes it as a public package (linux/amd64):
+  `docker pull ghcr.io/opensourceroboticsrepos/andyzeng__arc-robot-vision:demo`
+  `docker tag ghcr.io/opensourceroboticsrepos/andyzeng__arc-robot-vision:demo osrr/andyzeng__arc-robot-vision:demo`
+  then use the same `docker run` command as above. The demo itself still runs locally (data/GPU as noted above).
