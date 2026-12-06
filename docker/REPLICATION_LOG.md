@@ -101,7 +101,8 @@ The demo heat maps (`out/suction_demo_results.png`, `out/paralleljaw_demo_result
 ## How to reproduce
 
 ```bash
-cd /data/ecervera/OSRR/ICRA/2018/repos/andyzeng__arc-robot-vision
+git clone -b osrr-replication https://github.com/OpenSourceRoboticsRepos/andyzeng__arc-robot-vision.git
+cd andyzeng__arc-robot-vision
 docker build --progress=plain -t osrr/andyzeng__arc-robot-vision:demo .
 SCRATCH=/data/ecervera/replication_scratch/andyzeng__arc-robot-vision
 docker run --rm --name osrr_arcrv_fetch -v $SCRATCH:/data -e IMAGE_MATCHING=1 osrr/andyzeng__arc-robot-vision:demo fetch_data.sh
