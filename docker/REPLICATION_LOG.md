@@ -11,16 +11,16 @@ upstream_docker: none
 replication_files: CLAUDE.md, Dockerfile, docker/run_demo.sh, docker/fetch_data.sh, docker/remote_zip_extract.py, docker/convert_cudnn_to_nn.lua, docker/check_gpu_vs_cpu.lua, docker/octave_shims/*, docker/octave_headless/*
 base_image: nagadomi/torch7:cuda10.2-cudnn7-devel-ubuntu18.04-ptx
 gpu_required: yes (ConvNet inference; the Octave baselines are CPU-only)
-data: downloaded: released weights from the Wayback Machine (1.5 GB: suction + parallel-jaw snapshots, k-net, n-net, resnet-50) + test splits extracted remotely from the princeton.edu dataset zips (suction 367 frames 846 MB, parallel-jaw heightmaps 47 MB, image matching 1.5 GB)
-demo: run_demo.sh: ConvNet inference on the bundled suction / parallel-jaw demo images, ConvNet test.lua + upstream evaluate.m over the dataset test splits, both non-learned baselines (test.m + evaluate.m in Octave), optional K-net/N-net image matching + evaluateModel/evaluateTwoStage
+data: "downloaded: released weights from the Wayback Machine (1.5 GB: suction + parallel-jaw snapshots, k-net, n-net, resnet-50) + test splits extracted remotely from the princeton.edu dataset zips (suction 367 frames 846 MB, parallel-jaw heightmaps 47 MB, image matching 1.5 GB)"
+demo: "run_demo.sh: ConvNet inference on the bundled suction / parallel-jaw demo images, ConvNet test.lua + upstream evaluate.m over the dataset test splits, both non-learned baselines (test.m + evaluate.m in Octave), optional K-net/N-net image matching + evaluateModel/evaluateTwoStage"
 run_command: docker build --progress=plain -t osrr/andyzeng__arc-robot-vision:demo . && docker run --rm --name osrr_arcrv_fetch -v $SCRATCH:/data -e IMAGE_MATCHING=1 osrr/andyzeng__arc-robot-vision:demo fetch_data.sh && docker run --rm --gpus all --name osrr_arcrv -v $SCRATCH:/data -v $SCRATCH/nvcache:/root/.nv/ComputeCache -e IMAGE_MATCHING=1 osrr/andyzeng__arc-robot-vision:demo
 result: success
-result_detail: Released weights (Wayback) on RTX 3090 + upstream eval in Octave, full test splits: suction ConvNet top-1 92.99% (paper 92.4), suction baseline 35.19% (35.2), parallel-jaw ConvNet 93.96% (96.7), parallel-jaw baseline 92.54% (92.5), image matching two-stage known/novel/mixed 93.6/77.5/88.6% (paper 93.6/77.5/88.6), K-net 99.7/29.5/78.1%; PASS
+result_detail: "Released weights (Wayback) on RTX 3090 + upstream eval in Octave, full test splits: suction ConvNet top-1 92.99% (paper 92.4), suction baseline 35.19% (35.2), parallel-jaw ConvNet 93.96% (96.7), parallel-jaw baseline 92.54% (92.5), image matching two-stage known/novel/mixed 93.6/77.5/88.6% (paper 93.6/77.5/88.6), K-net 99.7/29.5/78.1%; PASS"
 fixes: princeton weight URLs return 403, so weights come from the Wayback Machine; datasets extracted test-split-only via HTTP range requests; Torch7 from the nagadomi CUDA 10.2 distro (sm_86 via PTX JIT, cache volume); cudnn conv silently returns garbage on sm_86 so models are converted to nn/cunn (checked against CPU, diff 6e-7); torch-hdf5 needs HDF5 1.8 (built 1.8.23 from source); imagine-nn arch pinned to sm_75+PTX; git:// to https://; Octave shims for hdf5read, pointCloud/pcnormals (scipy KD-tree PCA), imgaussfilt, stdfilt (octave-image bug on 3-D input), imrotate(I,a,'crop'), headless plotting/jet; empty foreground point cloud in pcnormals; scripts run with source('test.m') (test is an Octave builtin)
 image_size: 11.6 GB
 build_minutes: 6 (plus a 3.7 GB base image pull; the first GPU run JIT-compiles PTX for ~17 min, then it is cached)
 work_minutes: 200
-date: 2026-12-05
+date: "2026-12-05"
 ---
 
 ## Summary
